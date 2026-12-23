@@ -62,13 +62,13 @@ function handleDeviceAim(e){
  const gamma=Number.isFinite(e.gamma)?e.gamma:null;
  if(alpha===null||beta===null)return;
  const angle=((screen.orientation?.angle??window.orientation??0)%360+360)%360;
- let vertical=angle===90||angle===270?gamma:beta;
+ let vertical=(angle===90||angle===270)?gamma:beta;
  if(vertical===null)vertical=beta;
  if(!aimSensorSeen){aimBaseA=alpha;aimBaseB=vertical;aimSensorSeen=true;return}
  const yaw=angleDelta(alpha,aimBaseA);
  aimX=Math.max(.04,Math.min(.96,.5+yaw/75));
  aimY=Math.max(.06,Math.min(.88,.43+(vertical-aimBaseB)/55));
-}if(gameMode!=='bot'||!active)return;const a=Number.isFinite(e.beta)?e.beta:null,b=Number.isFinite(e.gamma)?e.gamma:null;if(a===null||b===null)return;const angle=((screen.orientation?.angle??window.orientation??0)%360+360)%360;let h,vv;if(angle===90){h=a;vv=-b}else if(angle===270){h=-a;vv=b}else{h=b;vv=a}if(!aimSensorSeen){aimBaseA=h;aimBaseB=vv;aimSensorSeen=true;return}aimX=Math.max(.04,Math.min(.96,.5+(h-aimBaseA)/55));aimY=Math.max(.06,Math.min(.88,.43+(vv-aimBaseB)/48));}
+}
 function makeInferenceFrame(){const w=v.videoWidth,h=v.videoHeight;if(!w||!h)return false;const scale=Math.min(1,640/Math.max(w,h));const iw=Math.max(1,Math.round(w*scale)),ih=Math.max(1,Math.round(h*scale));if(infer.width!==iw||infer.height!==ih){infer.width=iw;infer.height=ih}ictx.drawImage(v,0,0,iw,ih);return true}
 function loop(){if(!active)return;const now=performance.now();moveBots(now);updateAim();if(gameMode==='bot'&&bots.length&&now>=nextBotShot){const attacker=bots[Math.floor(Math.random()*bots.length)];botShotFx={x:attacker.x,y:attacker.y,until:now+230};health=Math.max(0,health-10);$('health').textContent=health;if(navigator.vibrate)navigator.vibrate([110,55,150]);$('flash').classList.remove('hit');void $('flash').offsetWidth;$('flash').classList.add('hit');setStatus('BOT BẮN TRÚNG! -10 HP');nextBotShot=now+3000+Math.random()*1800;if(health<=0){stopRound();setStatus('BẠN ĐÃ HẾT MÁU! Điểm: '+score);return}}if(!inferBusy&&landmarker&&v.readyState>=2&&v.currentTime!==lastVideoTime){lastVideoTime=v.currentTime;inferBusy=true;try{if(makeInferenceFrame()){const t0=performance.now();const result=landmarker.detectForVideo(infer,t0);const elapsed=performance.now()-t0;$('inferMs').textContent=elapsed.toFixed(0);aiFrames++;if(now-fpsWindowAt>=1000){aiFps=aiFrames*1000/(now-fpsWindowAt||1);$('aiFps').textContent=aiFps.toFixed(1);aiFrames=0;fpsWindowAt=now}poses=(result.landmarks||[]).slice(0,2);if(firstDetectionMs===null&&poses.some(p=>poseBox(p))){firstDetectionMs=performance.now()-gameStartedAt;$('firstDetect').textContent=firstDetectionMs.toFixed(0)}}}catch(e){setStatus('Lỗi AI: '+e.message)}finally{inferBusy=false}}draw();raf=requestAnimationFrame(loop)}
 async function createLandmarker(vision,files,delegate){return vision.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate},runningMode:'VIDEO',numPoses:2,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45,minTrackingConfidence:.45})}
