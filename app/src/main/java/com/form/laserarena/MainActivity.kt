@@ -22,7 +22,6 @@ import androidx.activity.ComponentActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.webkit.WebViewAssetLoader
-import kotlin.math.PI
 
 class MainActivity : ComponentActivity(), SensorEventListener {
     private lateinit var webView: WebView
@@ -109,7 +108,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     override fun onSensorChanged(event: SensorEvent) {
         if (event.sensor.type != Sensor.TYPE_ROTATION_VECTOR || !::webView.isInitialized) return
         SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
-        val rotation = if (android.os.Build.VERSION.SDK_INT >= .R) display?.rotation ?: Surface.ROTATION_0 else @Suppress("DEPRECATION") windowManager.defaultDisplay.rotation
+        val rotation = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) display?.rotation ?: Surface.ROTATION_0 else windowManager.defaultDisplay.rotation
         val remapped = when (rotation) {
             Surface.ROTATION_90 -> SensorManager.remapCoordinateSystem(rotationMatrix, SensorManager.AXIS_Y, SensorManager.AXIS_MINUS_X, remappedMatrix)
             Surface.ROTATION_270 -> SensorManager.remapCoordinateSystem(rotationMatrix, SensorManager.AXIS_MINUS_Y, SensorManager.AXIS_X, remappedMatrix)
