@@ -11,6 +11,34 @@
 .gun{position:absolute;z-index:4;width:min(48%,190px);height:auto;left:50%;bottom:-5px;transform:translateX(-50%);filter:drop-shadow(0 0 9px #00d9ff66);pointer-events:none}.flash{position:absolute;z-index:5;inset:0;background:#ff315533;opacity:0;pointer-events:none}.flash.hit{animation:hit .22s ease-out}@keyframes hit{0%{opacity:1}100%{opacity:0}}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}.modes button{background:#26364d;color:#cfe2f5}.modes button.selected{background:#70f5ff;color:#071019}.status{background:#142034;padding:12px;border-radius:10px;margin:10px 0;min-height:48px}.buttons{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}button{border:0;border-radius:10px;padding:14px 4px;font-weight:900;background:#70f5ff;color:#071019}#fire{background:#ff4f78;color:white}#reload{background:#30425c;color:white}#stop{background:#26364d;color:white}button:disabled{opacity:.4}#newRound{background:#35d6a0;color:#062018}.hint{color:#9ab;font-size:12px;line-height:1.5;margin-top:12px}
 @media (orientation:landscape) and (max-height:600px) and (min-width:600px){body{height:100dvh;overflow:hidden;padding:7px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(245px,1fr);grid-template-rows:24px auto auto auto minmax(52px,1fr) auto auto;gap:5px}.brand{grid-column:1/3;grid-row:1}.stage{grid-column:1;grid-row:2/8;aspect-ratio:auto;height:100%;min-height:0;align-self:stretch}.stats{grid-column:2;grid-row:2;margin:0;gap:4px}.stat{padding:5px 2px}.stat b{font-size:18px}.modes{grid-column:2;grid-row:3;margin:0;gap:5px}.modes button{padding:9px 3px;font-size:11px}.perf{grid-column:2;grid-row:4;margin:0;gap:4px}.perf div{padding:4px 2px}.perf b{font-size:12px}.status{grid-column:2;grid-row:5;margin:0;padding:7px;min-height:0;font-size:12px;overflow:auto}.buttons{grid-column:2;grid-row:6;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.buttons button{padding:10px 2px;font-size:10px}#stop{grid-column:2;grid-row:7;margin:0!important;padding:8px}.hint{display:none}.aim{width:32px;height:32px}.aim:before{left:13px}.aim:after{top:13px}}
+
+/* Full-screen landscape game HUD */
+html,body{width:100%;height:100%;height:100dvh;margin:0;padding:0;overflow:hidden;background:#050912}
+body{display:block;position:fixed;inset:0;font-size:14px}
+.brand{position:fixed;z-index:10;top:8px;left:10px;font-size:12px;text-shadow:0 1px 5px #000}
+.stage{position:fixed;inset:0;width:100vw;height:100dvh;aspect-ratio:auto;border-radius:0;background:#050912;z-index:0}
+.stage video{width:100%;height:100%;object-fit:contain;background:#050912}
+.stage canvas.overlay{width:100%;height:100%;object-fit:fill}
+.stats{position:fixed;z-index:8;top:30px;left:8px;width:min(68vw,440px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0}
+.stat{padding:5px 3px;background:#101b2dcc;border:1px solid #48607888;border-radius:7px}
+.stat b{font-size:16px}.stat small{font-size:8px}
+.status{position:fixed;z-index:8;top:8px;left:50%;transform:translateX(-50%);width:min(52vw,420px);margin:0;padding:7px 12px;min-height:0;text-align:center;font-size:11px;background:#101b2dcc;border:1px solid #48607888;border-radius:9px}
+.buttons{display:contents}
+#fire,#reload{position:fixed;z-index:12;bottom:12px;width:42vw;max-width:300px;height:64px;font-size:20px;box-shadow:0 4px 22px #0009}
+#fire{left:12px}#reload{right:12px}
+#newRound,#start,#stop,.modes,.perf,.hint{display:none}
+#settings{position:fixed;z-index:20;top:8px;right:10px;width:46px;height:42px;padding:0;font-size:21px;background:#1c3048;color:#fff;border:1px solid #7894ad}
+#settingsPanel{display:none;position:fixed;z-index:19;top:56px;right:10px;width:min(320px,88vw);max-height:calc(100dvh - 70px);overflow:auto;padding:12px;background:#0d1828f5;border:1px solid #54718d;border-radius:14px;box-shadow:0 10px 35px #000c;gap:9px;flex-direction:column}
+#settingsPanel.open{display:flex}
+#settingsPanel .modes{display:grid;grid-template-columns:1fr 1fr;margin:0}
+#settingsPanel .modes button{padding:11px 5px;font-size:12px}
+#settingsPanel .perf{display:grid;grid-template-columns:repeat(3,1fr);margin:0}
+#settingsPanel .perf div{padding:5px}
+#settingsPanel .hint{display:block;margin:0;font-size:11px}
+#settingsPanel #start,#settingsPanel #stop,#settingsPanel #newRound{display:block;width:100%;padding:12px}
+#settingsPanel #stop{margin:0!important}
+#settingsPanel .settingTitle{font-weight:900;color:#70f5ff;letter-spacing:.1em}
+.aim{width:40px;height:40px;pointer-events:none}
 </style></head>
 <body>
 <div class="brand">LASER ARENA <span class="version">· 0.3</span></div>
@@ -29,15 +57,23 @@
 <path d="M49 84l-19 12 18 18 14-11z" fill="#607b91" stroke="#b4f8ff" stroke-width="3"/>
 <circle cx="172" cy="93" r="7" fill="#ff4f78"/><circle cx="172" cy="93" r="3" fill="#fff"/>
 </svg><div class="flash" id="flash"></div></div>
+<button id="settings" aria-label="Cài đặt" title="Cài đặt">⚙</button>
+<div id="settingsPanel"><div class="settingTitle">CÀI ĐẶT GAME</div></div>
 <div class="status" id="s" role="status">Nhấn BẬT CAMERA để bắt đầu.</div>
 <div class="buttons"><button id="start">BẬT CAMERA</button><button id="fire" disabled>BẮN</button><button id="reload" disabled>NẠP ĐẠN</button><button id="newRound" disabled>VÁN MỚI</button></div>
 <button id="stop" style="width:100%;margin-top:7px;background:#26364d;color:white" disabled>DỪNG CAMERA</button>
 <p class="hint">Chọn CHẾ ĐỘ NGƯỜI để nhận diện người thật hoặc CHẾ ĐỘ BOT để đấu riêng với bot. Trong chế độ bot, bot di chuyển tự do trong khung hình, người chơi xoay điện thoại để ngắm và bắn trả và làm giảm HP. Game rung khi nạp đạn và khi bị bot bắn trúng. Bảng hiệu năng hiển thị thời gian AI xử lý, AI FPS và thời gian nhận diện đầu tiên. Hình camera giữ độ phân giải cao; AI phân tích khung hình thu nhỏ để giảm độ trễ. Game thử GPU trước, tự chuyển CPU nếu máy không hỗ trợ. Cần Internet để tải mô hình AI.</p>
 <script type="module">
 const $=id=>document.getElementById(id),v=$('v'),c=$('c'),ctx=c.getContext('2d',{alpha:true}),infer=document.createElement('canvas'),ictx=infer.getContext('2d',{willReadFrequently:false});
+const settingsPanel=$('settingsPanel');
+settingsPanel.append($('modes'),$('perf'),$('start'),$('newRound'),$('stop'),document.querySelector('.hint'));
+$('settings').addEventListener('click',()=>settingsPanel.classList.toggle('open'));
+document.addEventListener('click',e=>{if(settingsPanel.classList.contains('open')&&!settingsPanel.contains(e.target)&&e.target!==$('settings'))settingsPanel.classList.remove('open')});
+
 let landmarker=null,poses=[],stream=null,active=false,score=0,ammo=12,seconds=60,timer=null,raf=0,lastVideoTime=-1,lastShot=0,inferBusy=false;
 let bots=[],lastBotSpawn=0,gameStartedAt=0,firstDetectionMs=null,aiFrames=0,aiFps=0,fpsWindowAt=0,gameMode="human",health=100,nextBotShot=0,botShotFx=null;
 const aimEl=$('aim');let aimX=.5,aimY=.43,aimReady=false,aimBaseA=0,aimBaseB=0,aimSensorSeen=false;
+function vibrate(ms){try{if(window.AndroidBridge?.vibrate)window.AndroidBridge.vibrate(ms);else if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
 const setStatus=t=>$('s').textContent=t;
 function resize(){const r=v.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);draw()}
 function mappedPoint(p){const vw=v.videoWidth||1,vh=v.videoHeight||1,r=v.getBoundingClientRect(),scale=Math.min(r.width/vw,r.height/vh),rw=vw*scale,rh=vh*scale,ox=(r.width-rw)/2,oy=(r.height-rh)/2;return{x:(p.x*rw-ox)/r.width,y:(p.y*rh-oy)/r.height}}
@@ -55,31 +91,26 @@ function spawnBot(now){if(gameMode!=='bot'||bots.length>=2||now-lastBotSpawn<260
 function moveBots(now){if(gameMode!=='bot')return;spawnBot(now);for(const bot of bots){const dx=bot.tx-bot.x,dy=bot.ty-bot.y,d=Math.hypot(dx,dy);if(d<.012){bot.tx=Math.max(.10,Math.min(.90,bot.x+(Math.random()-.5)*.58));bot.ty=Math.max(.12,Math.min(.78,bot.y+(Math.random()-.5)*.44));bot.speed=.0018+Math.random()*.0014}else{const step=Math.min(d,bot.speed);bot.x+=dx/d*step;bot.y+=dy/d*step}}}
 function updateAim(){aimEl.style.left=(aimX*100)+'%';aimEl.style.top=(aimY*100)+'%';}
 function angleDelta(a,b){return ((a-b+540)%360)-180}
-function handleDeviceAim(e){
- if(gameMode!=='bot'||!active)return;
- const alpha=Number.isFinite(e.alpha)?e.alpha:null;
- const beta=Number.isFinite(e.beta)?e.beta:null;
- const gamma=Number.isFinite(e.gamma)?e.gamma:null;
- if(alpha===null||beta===null)return;
- const angle=((screen.orientation?.angle??window.orientation??0)%360+360)%360;
- let vertical=(angle===90||angle===270)?gamma:beta;
- if(vertical===null)vertical=beta;
- if(!aimSensorSeen){aimBaseA=alpha;aimBaseB=vertical;aimSensorSeen=true;return}
- const yaw=angleDelta(alpha,aimBaseA);
- aimX=Math.max(.04,Math.min(.96,.5+yaw/75));
- aimY=Math.max(.06,Math.min(.88,.43+(vertical-aimBaseB)/55));
-}
+window.onNativeOrientation=(yaw,pitch)=>{
+ if(gameMode!=='bot'||!active||!Number.isFinite(yaw)||!Number.isFinite(pitch))return;
+ if(!aimSensorSeen){aimBaseA=yaw;aimBaseB=pitch;aimSensorSeen=true;return}
+ const dx=angleDelta(yaw,aimBaseA);
+ const dy=pitch-aimBaseB;
+ const targetX=Math.max(.035,Math.min(.965,.5+dx/1.05));
+ const targetY=Math.max(.06,Math.min(.9,.43+dy/0.85));
+ aimX=aimX*.35+targetX*.65;aimY=aimY*.35+targetY*.65;
+};
 function makeInferenceFrame(){const w=v.videoWidth,h=v.videoHeight;if(!w||!h)return false;const scale=Math.min(1,640/Math.max(w,h));const iw=Math.max(1,Math.round(w*scale)),ih=Math.max(1,Math.round(h*scale));if(infer.width!==iw||infer.height!==ih){infer.width=iw;infer.height=ih}ictx.drawImage(v,0,0,iw,ih);return true}
-function loop(){if(!active)return;const now=performance.now();moveBots(now);updateAim();if(gameMode==='bot'&&bots.length&&now>=nextBotShot){const attacker=bots[Math.floor(Math.random()*bots.length)];botShotFx={x:attacker.x,y:attacker.y,until:now+230};health=Math.max(0,health-10);$('health').textContent=health;if(navigator.vibrate)navigator.vibrate([110,55,150]);$('flash').classList.remove('hit');void $('flash').offsetWidth;$('flash').classList.add('hit');setStatus('BOT BẮN TRÚNG! -10 HP');nextBotShot=now+3000+Math.random()*1800;if(health<=0){stopRound();setStatus('BẠN ĐÃ HẾT MÁU! Điểm: '+score);return}}if(!inferBusy&&landmarker&&v.readyState>=2&&v.currentTime!==lastVideoTime){lastVideoTime=v.currentTime;inferBusy=true;try{if(makeInferenceFrame()){const t0=performance.now();const result=landmarker.detectForVideo(infer,t0);const elapsed=performance.now()-t0;$('inferMs').textContent=elapsed.toFixed(0);aiFrames++;if(now-fpsWindowAt>=1000){aiFps=aiFrames*1000/(now-fpsWindowAt||1);$('aiFps').textContent=aiFps.toFixed(1);aiFrames=0;fpsWindowAt=now}poses=(result.landmarks||[]).slice(0,2);if(firstDetectionMs===null&&poses.some(p=>poseBox(p))){firstDetectionMs=performance.now()-gameStartedAt;$('firstDetect').textContent=firstDetectionMs.toFixed(0)}}}catch(e){setStatus('Lỗi AI: '+e.message)}finally{inferBusy=false}}draw();raf=requestAnimationFrame(loop)}
+function loop(){if(!active)return;const now=performance.now();moveBots(now);updateAim();if(gameMode==='bot'&&bots.length&&now>=nextBotShot){const attacker=bots[Math.floor(Math.random()*bots.length)];botShotFx={x:attacker.x,y:attacker.y,until:now+230};health=Math.max(0,health-10);$('health').textContent=health;vibrate(180);$('flash').classList.remove('hit');void $('flash').offsetWidth;$('flash').classList.add('hit');setStatus('BOT BẮN TRÚNG! -10 HP');nextBotShot=now+3000+Math.random()*1800;if(health<=0){stopRound();setStatus('BẠN ĐÃ HẾT MÁU! Điểm: '+score);return}}if(!inferBusy&&landmarker&&v.readyState>=2&&v.currentTime!==lastVideoTime){lastVideoTime=v.currentTime;inferBusy=true;try{if(makeInferenceFrame()){const t0=performance.now();const result=landmarker.detectForVideo(infer,t0);const elapsed=performance.now()-t0;$('inferMs').textContent=elapsed.toFixed(0);aiFrames++;if(now-fpsWindowAt>=1000){aiFps=aiFrames*1000/(now-fpsWindowAt||1);$('aiFps').textContent=aiFps.toFixed(1);aiFrames=0;fpsWindowAt=now}poses=(result.landmarks||[]).slice(0,2);if(firstDetectionMs===null&&poses.some(p=>poseBox(p))){firstDetectionMs=performance.now()-gameStartedAt;$('firstDetect').textContent=firstDetectionMs.toFixed(0)}}}catch(e){setStatus('Lỗi AI: '+e.message)}finally{inferBusy=false}}draw();raf=requestAnimationFrame(loop)}
 async function createLandmarker(vision,files,delegate){return vision.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate},runningMode:'VIDEO',numPoses:2,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45,minTrackingConfidence:.45})}
 function stopCamera(){active=false;bots=[];cancelAnimationFrame(raf);if(timer)clearInterval(timer);timer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}v.srcObject=null;poses=[];ctx.clearRect(0,0,c.width,c.height);$('targets').textContent='0';$('start').disabled=false;$('fire').disabled=true;$('reload').disabled=true;$('stop').disabled=true;$('newRound').disabled=true;setStatus('Camera đã dừng. Nhấn BẬT CAMERA để chơi tiếp.')}
 async function startCamera(){if(!navigator.mediaDevices?.getUserMedia){setStatus('Thiết bị không hỗ trợ camera trong ứng dụng.');return}try{$('start').disabled=true;setStatus('Đang mở camera độ phân giải cao…');stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,min:24}}});v.srcObject=stream;await new Promise((resolve,reject)=>{v.onloadedmetadata=resolve;v.onerror=reject});await v.play();const track=stream.getVideoTracks()[0];try{const caps=track.getCapabilities?.();if(caps?.focusMode?.includes('continuous'))await track.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}resize();setStatus('Đang tải AI…');const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');const files=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');try{landmarker=await createLandmarker(vision,files,'GPU');setStatus('Đã bật tăng tốc GPU. Đang khởi động…')}catch(gpuError){landmarker=await createLandmarker(vision,files,'CPU');setStatus('Máy không hỗ trợ GPU cho AI; đang chạy chế độ CPU.')}active=true;aimSensorSeen=false;gameStartedAt=performance.now();firstDetectionMs=null;aiFrames=0;fpsWindowAt=gameStartedAt;$('inferMs').textContent='—';$('aiFps').textContent='0';$('firstDetect').textContent='—';bots=[];lastBotSpawn=0;health=100;$('health').textContent=health;nextBotShot=performance.now()+3500;botShotFx=null;$('fire').disabled=false;$('reload').disabled=false;$('stop').disabled=false;$('newRound').disabled=false;seconds=60;ammo=12;score=0;$('time').textContent=seconds;$('ammo').textContent=ammo;$('score').textContent=score;lastVideoTime=-1;loop();timer=setInterval(()=>{seconds=Math.max(0,seconds-1);$('time').textContent=seconds;if(seconds===0)stopRound()},1000)}catch(e){stopCamera();setStatus('Không khởi động được: '+e.message+'. Kiểm tra quyền camera và Internet.')}} 
 function stopRound(){active=false;cancelAnimationFrame(raf);if(timer)clearInterval(timer);timer=null;$('fire').disabled=true;$('reload').disabled=true;setStatus('HẾT GIỜ! Tổng điểm: '+score+'. Nhấn VÁN MỚI để chơi lại.')}
 function newRound(){if(!stream||!landmarker){setStatus('Hãy bật camera trước khi bắt đầu ván mới.');return}if(timer)clearInterval(timer);cancelAnimationFrame(raf);score=0;ammo=12;seconds=60;health=100;bots=[];lastBotSpawn=0;aimSensorSeen=false;nextBotShot=performance.now()+3500;botShotFx=null;poses=[];$('score').textContent='0';$('ammo').textContent='12';$('time').textContent='60';$('health').textContent='100';$('targets').textContent='0';$('fire').disabled=false;$('reload').disabled=false;$('newRound').disabled=false;active=true;setStatus('VÁN MỚI! Bắt đầu chiến đấu.');loop();timer=setInterval(()=>{seconds=Math.max(0,seconds-1);$('time').textContent=seconds;if(seconds===0)stopRound()},1000)}
 $('start').addEventListener('click',startCamera);$('stop').addEventListener('click',stopCamera);$('newRound').addEventListener('click',newRound);
-$('fire').addEventListener('click',()=>{if(!active||ammo<=0)return;const now=performance.now();if(now-lastShot<220)return;lastShot=now;ammo--;$('ammo').textContent=ammo;const botIndex=gameMode==='bot'?bots.findIndex(b=>Math.hypot((b.x-aimX)*c.width,(b.y+.01-aimY)*c.height)<Math.min(c.width,c.height)*.075):-1,hitBot=botIndex>=0,hit=hitBot||(gameMode==='human'&&poses.some(points=>{const b=poseBox(points);return b&&aimX>=b.x&&aimX<=b.x+b.w&&aimY>=b.y&&aimY<=b.y+b.h}));if(hitBot){const defeated=bots[botIndex];bots.splice(botIndex,1);score+=150;$('score').textContent=score;setStatus('HẠ BOT! +150 điểm');if(navigator.vibrate)navigator.vibrate([70,35,90]);$('flash').classList.remove('hit');void $('flash').offsetWidth;$('flash').classList.add('hit')}else if(hit){score+=100;$('score').textContent=score;if(navigator.vibrate)navigator.vibrate(65);setStatus('TRÚNG MỤC TIÊU! +100 điểm');$('flash').classList.remove('hit');void $('flash').offsetWidth;$('flash').classList.add('hit')}else setStatus('BẮN TRƯỢT. Xoay điện thoại để đưa tâm ngắm tới mục tiêu.');if(ammo===0)setStatus('HẾT ĐẠN — nhấn NẠP ĐẠN.')});
-$('reload').addEventListener('click',()=>{if(!active)return;$('reload').disabled=true;if(navigator.vibrate)navigator.vibrate([45,35,45]);setStatus('Đang nạp đạn…');setTimeout(()=>{if(active){ammo=12;$('ammo').textContent=ammo;$('reload').disabled=false;setStatus('Đã nạp đầy 12 viên.')}},850)});
+$('fire').addEventListener('click',()=>{if(!active||ammo<=0)return;const now=performance.now();if(now-lastShot<220)return;lastShot=now;ammo--;$('ammo').textContent=ammo;const botIndex=gameMode==='bot'?bots.findIndex(b=>Math.hypot((b.x-aimX)*c.width,(b.y+.01-aimY)*c.height)<Math.min(c.width,c.height)*.075):-1,hitBot=botIndex>=0,hit=hitBot||(gameMode==='human'&&poses.some(points=>{const b=poseBox(points);return b&&aimX>=b.x&&aimX<=b.x+b.w&&aimY>=b.y&&aimY<=b.y+b.h}));if(hitBot){const defeated=bots[botIndex];bots.splice(botIndex,1);score+=150;$('score').textContent=score;setStatus('HẠ BOT! +150 điểm');vibrate(100);$('flash').classList.remove('hit');void $('flash').offsetWidth;$('flash').classList.add('hit')}else if(hit){score+=100;$('score').textContent=score;vibrate(75);setStatus('TRÚNG MỤC TIÊU! +100 điểm');$('flash').classList.remove('hit');void $('flash').offsetWidth;$('flash').classList.add('hit')}else setStatus('BẮN TRƯỢT. Xoay điện thoại để đưa tâm ngắm tới mục tiêu.');if(ammo===0)setStatus('HẾT ĐẠN — nhấn NẠP ĐẠN.')});
+$('reload').addEventListener('click',()=>{if(!active)return;$('reload').disabled=true;vibrate(55);setStatus('Đang nạp đạn…');setTimeout(()=>{if(active){ammo=12;$('ammo').textContent=ammo;$('reload').disabled=false;setStatus('Đã nạp đầy 12 viên.')}},850)});
 function chooseMode(mode){if(active)return;gameMode=mode;$('humanMode').classList.toggle('selected',mode==='human');$('botMode').classList.toggle('selected',mode==='bot');setStatus(mode==='bot'?'CHẾ ĐỘ BOT: bot ảo sẽ xuất hiện và bắn trả.':'CHẾ ĐỘ NGƯỜI: camera nhận diện người thật, không có bot.')}
 $('humanMode').addEventListener('click',()=>chooseMode('human'));$('botMode').addEventListener('click',()=>chooseMode('bot'));
-addEventListener('deviceorientation',handleDeviceAim,true);addEventListener('resize',resize);addEventListener('pagehide',stopCamera);
+addEventListener('resize',resize);addEventListener('pagehide',stopCamera);
 </script></body></html>
